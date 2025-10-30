@@ -1,0 +1,63 @@
+# configs/mvtec.yaml
+# Configuration for PGLAB on MVTec AD dataset
+
+# --- General Settings ---
+dataset: "mvtec_ad"
+category: "bottle" # Default category; override at runtime if needed
+device: "cuda" # or "cpu"
+output_dir: "experiments/mvtec_ad_default"
+
+# --- Model Architecture ---
+model:
+  backbone: "cnn" # Options: "cnn", "vit"
+  latent_dim: 256
+
+# --- Stage 1: Physics-Guided Compression ---
+# (MVTec is typically RGB only, no angle/shear priors used)
+pgc:
+  dict_height: 128 # Input image will be resized/processed to this internally
+  dict_width: 128
+  use_angle: False # Not applicable for MVTec RGB
+  ista_stages: 3
+  lambda_sparsity: 300.0 # \lambda_{sp}
+
+# --- Stage 2: Adaptive Aggregation ---
+agg:
+  num_stages: 3
+  beta: 5.0 # Uncertainty suppression coefficient
+  alpha_sal: 1.0 # Salience enhancement coefficient
+  epsilon: 1.0e-8 # For numerical stability in aggregation
+
+# --- Stage 3: Cross-Modal Compression ---
+cmc:
+  modalities: ["rgb"] # MVTec AD is single modality
+  physics_law: "electrical_continuity" # Suitable default for generic anomaly detection on PCB-like structures or general objects
+  delta_phys: 0.8 # Tolerance for physics violation (normalized or specific unit depending on implementation)
+  eta: 10000.0 # Weight for physics consistency loss \eta
+  beta_tv: 1.0 # Weight for Total Variation loss \beta_{TV}
+
+# --- Stage 4: Lifelong Learning & Unlearning ---
+lifelong:
+  lambda_ewc: 5000.0 # EWC regularization strength \lambda_{EWC}
+  replay_size: 200 # Number of samples to store in replay buffer
+  delta_stab: 0.1 # Stability constraint for unlearning \delta_{stab}
+  gamma_disc: 0.8 # Discriminability margin \gamma
+  eta_unl: 0.01 # Unlearning rate \eta_{unl}
+
+# --- Training Hyperparameters ---
+training:
+  epochs: 100
+  batch_size: 16
+  lr: 0.0002 # Initial learning rate
+  weight_decay: 0.05
+  optimizer: "adamw" # or "sgd"
+  scheduler: "onecycle" # or "step", "cosine"
+  # OneCycleLR specific
+  pct_start: 0.3 # Percentage of cycle spent increasing LR
+  # StepLR specific (if used)
+  # step_size: 30
+  # gamma: 0.1
+
+# --- Paths ---
+data_root: "/home/phd/datasets/mvtec_ad"
+checkpoint: "" # Path to a pre-trained checkpoint to resume from (optional)

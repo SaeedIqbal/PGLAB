@@ -1,0 +1,59 @@
+# configs/ispad.yaml
+# Configuration for PGLAB on ISP-AD dataset
+
+# --- General Settings ---
+dataset: "ispad"
+device: "cuda"
+output_dir: "experiments/ispad"
+
+# --- Model Architecture ---
+model:
+  backbone: "cnn" # Efficient for this task
+  latent_dim: 256
+
+# --- Stage 1: Physics-Guided Compression ---
+# (ISP-AD is RGB + process logs)
+pgc:
+  dict_height: 128
+  dict_width: 128
+  use_angle: False # Not specified for ISP-AD
+  ista_stages: 3
+  lambda_sparsity: 300.0
+
+# --- Stage 2: Adaptive Aggregation ---
+agg:
+  num_stages: 3
+  beta: 5.0
+  alpha_sal: 1.0
+  epsilon: 1.0e-8
+
+# --- Stage 3: Cross-Modal Compression ---
+cmc:
+  modalities: ["rgb", "log"] # RGB + Process Logs (squeegee pressure, temp)
+  # Physics law reflecting ink behavior
+  physics_law: "ink_diffusion_continuity" # Specific to screen printing process
+  delta_phys: 0.5 # Tolerance for ink diffusion model violation
+  eta: 10000.0
+  beta_tv: 1.0
+
+# --- Stage 4: Lifelong Learning & Unlearning ---
+lifelong:
+  lambda_ewc: 5000.0
+  replay_size: 200
+  delta_stab: 0.1
+  gamma_disc: 0.8
+  eta_unl: 0.01
+
+# --- Training Hyperparameters ---
+training:
+  epochs: 100
+  batch_size: 16
+  lr: 0.0002
+  weight_decay: 0.05
+  optimizer: "adamw"
+  scheduler: "onecycle"
+  pct_start: 0.3
+
+# --- Paths ---
+data_root: "/home/phd/datasets/ispad"
+checkpoint: ""

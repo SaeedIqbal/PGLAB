@@ -1,0 +1,59 @@
+# configs/btad.yaml
+# Configuration for PGLAB on BTAD dataset
+
+# --- General Settings ---
+dataset: "btad"
+product: "product_1" # Default product; override at runtime if needed (product_1, product_2, product_3)
+device: "cuda"
+output_dir: "experiments/btad_product_1"
+
+# --- Model Architecture ---
+model:
+  backbone: "cnn" # Options: "cnn", "vit"
+  latent_dim: 256
+
+# --- Stage 1: Physics-Guided Compression ---
+# (BTAD is RGB only, no angle/shear priors used)
+pgc:
+  dict_height: 128 # Input image will be resized/processed to this internally
+  dict_width: 128
+  use_angle: False # Not applicable for BTAD RGB
+  ista_stages: 3
+  lambda_sparsity: 300.0
+
+# --- Stage 2: Adaptive Aggregation ---
+agg:
+  num_stages: 3
+  beta: 5.0
+  alpha_sal: 1.0
+  epsilon: 1.0e-8
+
+# --- Stage 3: Cross-Modal Compression ---
+cmc:
+  modalities: ["rgb"] # BTAD is single modality
+  physics_law: "electrical_continuity" # Appropriate for PCB inspection
+  delta_phys: 0.8
+  eta: 10000.0
+  beta_tv: 1.0
+
+# --- Stage 4: Lifelong Learning & Unlearning ---
+lifelong:
+  lambda_ewc: 5000.0
+  replay_size: 200
+  delta_stab: 0.1
+  gamma_disc: 0.8
+  eta_unl: 0.01
+
+# --- Training Hyperparameters ---
+training:
+  epochs: 100
+  batch_size: 16
+  lr: 0.0002
+  weight_decay: 0.05
+  optimizer: "adamw"
+  scheduler: "onecycle"
+  pct_start: 0.3
+
+# --- Paths ---
+data_root: "/home/phd/datasets/btad"
+checkpoint: ""

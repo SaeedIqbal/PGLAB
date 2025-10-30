@@ -1,0 +1,60 @@
+# configs/visa.yaml
+# Configuration for PGLAB on VisA dataset
+
+# --- General Settings ---
+dataset: "visa"
+category: "candle" # Default category; override at runtime if needed
+device: "cuda"
+output_dir: "experiments/visa_candle"
+
+# --- Model Architecture ---
+model:
+  backbone: "vit" # ViT might be preferred for complex multi-modal data
+  latent_dim: 256
+
+# --- Stage 1: Physics-Guided Compression ---
+# (VisA is RGB + Depth, potentially use shear priors indirectly via residual blocks)
+pgc:
+  dict_height: 128
+  dict_width: 128
+  use_angle: False # Angle not a primary modality in VisA description
+  ista_stages: 3
+  lambda_sparsity: 300.0
+
+# --- Stage 2: Adaptive Aggregation ---
+agg:
+  num_stages: 3
+  beta: 5.0
+  alpha_sal: 1.0
+  epsilon: 1.0e-8
+
+# --- Stage 3: Cross-Modal Compression ---
+cmc:
+  modalities: ["rgb", "depth"] # Primary modalities mentioned
+  # Physics law for multi-modal interaction (e.g., object shape affecting depth)
+  physics_law: "thermo_mechanical" # Placeholder; could be more specific like "depth_consistency_from_shape"
+  delta_phys: 1.2e4 # Example unit: Pa or normalized score
+  eta: 10000.0
+  beta_tv: 1.0
+
+# --- Stage 4: Lifelong Learning & Unlearning ---
+lifelong:
+  lambda_ewc: 5000.0
+  replay_size: 200
+  delta_stab: 0.1
+  gamma_disc: 0.8
+  eta_unl: 0.01
+
+# --- Training Hyperparameters ---
+training:
+  epochs: 100
+  batch_size: 16 # May need adjustment based on ViT memory usage
+  lr: 0.0002
+  weight_decay: 0.05
+  optimizer: "adamw"
+  scheduler: "onecycle"
+  pct_start: 0.3
+
+# --- Paths ---
+data_root: "/home/phd/datasets/visa"
+checkpoint: ""

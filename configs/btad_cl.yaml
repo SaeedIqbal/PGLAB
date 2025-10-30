@@ -1,0 +1,31 @@
+# configs/btad_cl.yaml
+device: "cuda" # or "cpu"
+output_dir: "experiments/btad_continual"
+
+tasks: ["product_1", "product_2", "product_3"] # Sequence of tasks
+
+model:
+  backbone: "cnn" # or "vit"
+  latent_dim: 256
+
+agg:
+  beta: 5.0
+  alpha_sal: 1.0
+
+physics:
+  law: "electrical_continuity" # Suitable for PCBs in BTAD
+  delta_phys: 0.8
+  eta: 10000.0
+  beta_tv: 1.0
+
+lifelong:
+  lambda_ewc: 5000.0
+  replay_size: 200
+  delta_stab: 0.1
+  gamma_disc: 0.8
+  eta_unl: 0.01
+
+training:
+  batch_size: 16
+  epochs_per_task: 50 # Adjust as needed
+  lr: 0.0002
